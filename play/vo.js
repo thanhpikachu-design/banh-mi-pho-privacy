@@ -1,0 +1,43 @@
+(function (BAN, LOI) {
+  'use strict';
+  const D = document, $ = (q, g = D) => g.querySelector(q), ui = () => window.BMP?.ui, chu = k => (LOI[D.documentElement.lang] || LOI.en)[k], A = window.A2HS, nho = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { /* cửa sổ riêng tư */ } }};
+  const q = new URLSearchParams(location.search), moSan = q.get('sheet') === 'install'; if (q.has('sheet')) { q.delete('sheet'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
+
+  /* ----- cài về máy ----- */
+  let moi_may = null, reg = null, moi = false, dangDoi = false; const coCai = () => !!moi_may || !!A?.apple && !A.installed;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); moi_may = e; gan(); }); addEventListener('appinstalled', () => { moi_may = null; gan(); });
+  async function caiDat() { if (moi_may) { const m = moi_may; moi_may = null; try { await m.prompt(); await m.userChoice; } catch { /* người chơi bỏ qua */ } gan(); } else bang(); }
+  /** Bảng từng bước, dùng chung thẻ của game. Chữ và số bước theo đúng đời iOS. */
+  function bang() {
+    if ($('#vo-lop') || !A) return; const l = D.createElement('div'), truoc = D.activeElement, nn = D.documentElement.lang; l.id = 'vo-lop';
+    l.innerHTML = `<section class="the giua" role="dialog" aria-modal="true" aria-label="${chu('cai')}"><div class="bang"><h2 class="chu"><span class="hoa">${chu('cai_ngan')}</span></h2></div><button class="nut x" aria-label="${chu('dong')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/></svg></button><div class="cuon" tabindex="-1" style="outline:0"><div class="vo-dau"><img src="icon-192.png" alt=""><p>${chu('cai_loi')}</p></div><ol>${A.steps(nn).map(b => `<li><span>${b.svg}</span><div>${b.text}${b.more ? `<small>${b.more}</small>` : ''}</div></li>`).join('')}</ol></div></section>`;
+    const dong = () => { l.remove(); removeEventListener('keydown', phim, true); truoc?.focus?.({preventScroll: true}); }, phim = e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); dong(); } };
+    l.addEventListener('click', e => { if (e.target === l || e.target.closest('.x')) dong(); }); addEventListener('keydown', phim, true); $('#app').append(l); $('.cuon', l).focus({preventScroll: true});
+  }
+  /** Nút nhỏ trên trang chính và một dòng trong Cài đặt. Game vẽ lại phần nào thì gắn lại phần đó. */
+  function gan() {
+    const co = coCai(), ban = $('#nha .ban'), cai = $('.the.cai-dat .cuon'), a = $('.vo-nut'), b = $('.vo-dong'); if (!co) { a?.remove(); b?.remove(); return; }
+    if (ban && !a) { const n = D.createElement('button'); n.className = 'nut vo-nut'; n.innerHTML = `<img src="icon-192.png" alt=""><span>${chu('cai')}</span>`; n.onclick = caiDat; ban.prepend(n); }
+    if (cai && !b) { const n = D.createElement('button'); n.className = 'cai vo-dong'; n.innerHTML = `<img src="icon-192.png" alt=""><span>${chu('cai')}</span><span class="di"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`; n.onclick = caiDat; const d = $('[data-v="day"]', cai); d ? d.before(n) : cai.append(n); }
+  }
+
+  /* ----- mất mạng vẫn chơi, bản mới tự đổi ----- */
+  // Mỗi bản nằm trọn trong một kho riêng nên mã và tranh không bao giờ lẫn hai đời. Bản mới tải xong thì đứng đợi; tới lúc nghỉ mới đổi, trong quán chỉ báo một câu.
+  const yen = () => ui()?.man === 'nha' && !ui().the && !D.hidden && !$('#vo-lop,.qc-doi,.quang-cao-thu');
+  function baoMoi() { if (moi) return; moi = true; let daBao = false; const h = setInterval(() => { if (dangDoi) return clearInterval(h); if (yen()) return doi(); if (!daBao && ui()?.man === 'choi' && !ui().the && !D.hidden && !window.BMP.day?.dang) { daBao = true; ui().bao(chu('co_moi')); } }, 1200); }
+  /** Đổi sang bản mới. vao = true: mở lại thì vào thẳng quán, dùng ở chỗ nghỉ giữa hai ngày bán hàng. Chưa có bản mới, hoặc vừa đổi xong chưa tới một phút, thì trả về false. */
+  function doi(vao = false) {
+    if (!moi || dangDoi || Date.now() - (+nho.get('bmp.doi') || 0) < 60000) return false; dangDoi = true; try { window.BMP?.luu?.(); } catch { /* ván cũ vẫn còn bản lưu trước */ } nho.set('bmp.doi', Date.now()); nho.set('bmp.vao', vao ? '1' : null); nho.set('bmp.cu', BAN);
+    let roi = false; const lai = () => { if (!roi) { roi = true; location.reload(); } }, w = reg?.waiting; if (!w) return lai(), true; w.addEventListener('statechange', () => { if (w.state === 'activated') lai(); }); navigator.serviceWorker.addEventListener('controllerchange', lai); setTimeout(lai, 4000); w.postMessage('doi'); return true;
+  }
+  async function giuBan() {
+    const sw = navigator.serviceWorker; if (!sw) return; let nhoLuc = Date.now(); const cho = () => { if (reg.waiting && reg.active) baoMoi(); };
+    try { reg = await sw.register('sw.js', {updateViaCache: 'none'}); } catch { /* trình duyệt không cho */ } if (!reg) return;
+    cho(); reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') cho(); }); }); sw.ready.then(() => { D.documentElement.dataset.kept = '1'; });
+    const hoi = () => { if (D.hidden || moi || Date.now() - nhoLuc < 60000) return; nhoLuc = Date.now(); reg.update().catch(() => {}); }; D.addEventListener('visibilitychange', hoi); for (const e of ['pageshow', 'focus', 'online']) addEventListener(e, hoi); setInterval(hoi, 1200000);
+  }
+  function mung() { const cu = nho.get('bmp.cu'); nho.set('bmp.cu', null); if (nho.get('bmp.vao')) { nho.set('bmp.vao', null); $('#nut-choi')?.click(); } else if (cu && cu !== BAN) { const b = D.createElement('div'); b.className = 'vo-bao'; b.setAttribute('role', 'status'); b.textContent = chu('da_moi'); $('#app').append(b); setTimeout(() => b.remove(), 3200); } }
+
+  window.VO = {ban: BAN, get moi() { return moi; }, doi, get coCai() { return coCai(); }, caiDat};
+  const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); setTimeout(giuBan, 600); }, 120);
+})("0.1.0 web 2026-12-25T23:27+07:00",{"en":{"cai":"Add to Home Screen","cai_ngan":"Install","cai_loi":"Opens full screen like an app, and plays without internet.","dong":"Close","co_moi":"New version ready on the main page","da_moi":"You now have the newest version"},"vi":{"cai":"Thêm vào màn hình chính","cai_ngan":"Cài về máy","cai_loi":"Mở toàn màn hình như một ứng dụng, mất mạng vẫn chơi được.","dong":"Đóng","co_moi":"Có bản mới, về trang chính là đổi","da_moi":"Đã đổi sang bản mới nhất"}});
