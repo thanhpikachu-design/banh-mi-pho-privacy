@@ -40,6 +40,13 @@
   }
   function mung() { const cu = nho.get('bmp.cu'); nho.set('bmp.cu', null); if (nho.get('bmp.vao')) { nho.set('bmp.vao', null); $('#nut-choi')?.click(); } else if (cu && cu !== BAN) { const b = D.createElement('div'); b.className = 'vo-bao'; b.setAttribute('role', 'status'); b.textContent = chu('da_moi'); $('#app').append(b); setTimeout(() => b.remove(), 3200); } }
 
+  /* ----- đếm lượt chơi ----- */
+  /** Báo cho /dem.js hai việc: đã bấm Chơi (một lần mỗi lần mở trang) và đã bán xong bao nhiêu ngày, cộng mọi quán. Chỉ đọc trạng thái của game. Không có /dem.js thì không làm gì. */
+  function demLuot() {
+    const soNgay = () => { const S = window.BMP.S; return [S, ...Object.values(S?.khac || {})].reduce((t, v) => t + (v?.ngay ? v.ngay.so - (v.ngay.pha === 'nghi' ? 0 : 1) : 0), 0); }, dem = (ten, so) => { try { window.dem?.(ten, so); } catch { /* chỉ là số đếm */ } };
+    let choi = !!nho.get('bmp.vao'), xong = soNgay(); setInterval(() => { const dang = ui()?.man === 'choi', n = soNgay(); if (dang && !choi) { choi = true; dem('play_start'); } if (dang && n > xong) dem('day_done', {day: n}); xong = n; }, 1000);
+  }
+
   window.VO = {ban: BAN, get moi() { return moi; }, doi, get coCai() { return coCai(); }, caiDat};
-  const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); const g = () => setTimeout(() => $('#mo-dau,#chon-chu') ? g() : giuBan(), 1500); g(); }, 120);
-})("0.2.0 web 2026-12-27T18:28+07:00");
+  const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); demLuot(); mung(); if (moSan && coCai()) caiDat(); const g = () => setTimeout(() => $('#mo-dau,#chon-chu') ? g() : giuBan(), 1500); g(); }, 120);
+})("0.2.1 web 2026-12-27T19:44+07:00");
