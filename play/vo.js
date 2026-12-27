@@ -1,6 +1,6 @@
-(function (BAN, LOI) {
+(function (BAN) {
   'use strict';
-  const D = document, $ = (q, g = D) => g.querySelector(q), ui = () => window.BMP?.ui, chu = k => (LOI[D.documentElement.lang] || LOI.en)[k], A = window.A2HS, nho = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { /* cửa sổ riêng tư */ } }};
+  const D = document, $ = (q, g = D) => g.querySelector(q), ui = () => window.BMP?.ui, chu = k => window.BMP.chu(k === 'dong' ? k : 'vo_' + k), A = window.A2HS, nho = {get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch { /* cửa sổ riêng tư */ } }};
   const q = new URLSearchParams(location.search), moSan = q.get('sheet') === 'install'; if (q.has('sheet')) { q.delete('sheet'); history.replaceState(null, '', location.pathname + (q.size ? '?' + q : '') + location.hash); }
 
   /* ----- cài về máy ----- */
@@ -30,14 +30,16 @@
     if (!moi || dangDoi || Date.now() - (+nho.get('bmp.doi') || 0) < 60000) return false; dangDoi = true; try { window.BMP?.luu?.(); } catch { /* ván cũ vẫn còn bản lưu trước */ } nho.set('bmp.doi', Date.now()); nho.set('bmp.vao', vao ? '1' : null); nho.set('bmp.cu', BAN);
     let roi = false; const lai = () => { if (!roi) { roi = true; location.reload(); } }, w = reg?.waiting; if (!w) return lai(), true; w.addEventListener('statechange', () => { if (w.state === 'activated') lai(); }); navigator.serviceWorker.addEventListener('controllerchange', lai); setTimeout(lai, 4000); w.postMessage('doi'); return true;
   }
+  /** Lời và phông của thứ tiếng đang dùng được tải trước khi sw.js nhận việc: cất thêm vào kho để mất mạng vẫn đúng thứ tiếng. */
+  async function giuTieng() { try { const u = [...new Set(performance.getEntriesByType('resource').map(r => r.name.split('?')[0]).filter(x => /\/loi\/|\/font\/l_/.test(x)))]; for (const n of (await caches.keys()).filter(x => x.startsWith('bmp-'))) { const c = await caches.open(n); for (const x of u) if (!await c.match(x)) { const r = await fetch(x); if (r.ok && r.status === 200) await c.put(x, r); } } } catch { /* kho bị chặn */ } }
   async function giuBan() {
     const sw = navigator.serviceWorker; if (!sw) return; let nhoLuc = Date.now(); const cho = () => { if (reg.waiting && reg.active) baoMoi(); };
     try { reg = await sw.register('sw.js', {updateViaCache: 'none'}); } catch { /* trình duyệt không cho */ } if (!reg) return;
-    cho(); reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') cho(); }); }); sw.ready.then(() => { D.documentElement.dataset.kept = '1'; });
+    cho(); reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed') cho(); }); }); sw.ready.then(() => { D.documentElement.dataset.kept = '1'; giuTieng(); new MutationObserver(() => setTimeout(giuTieng, 3000)).observe(D.documentElement, {attributeFilter: ['lang']}); });
     const hoi = () => { if (D.hidden || moi || Date.now() - nhoLuc < 60000) return; nhoLuc = Date.now(); reg.update().catch(() => {}); }; D.addEventListener('visibilitychange', hoi); for (const e of ['pageshow', 'focus', 'online']) addEventListener(e, hoi); setInterval(hoi, 1200000);
   }
   function mung() { const cu = nho.get('bmp.cu'); nho.set('bmp.cu', null); if (nho.get('bmp.vao')) { nho.set('bmp.vao', null); $('#nut-choi')?.click(); } else if (cu && cu !== BAN) { const b = D.createElement('div'); b.className = 'vo-bao'; b.setAttribute('role', 'status'); b.textContent = chu('da_moi'); $('#app').append(b); setTimeout(() => b.remove(), 3200); } }
 
   window.VO = {ban: BAN, get moi() { return moi; }, doi, get coCai() { return coCai(); }, caiDat};
   const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); const g = () => setTimeout(() => $('#mo-dau,#chon-chu') ? g() : giuBan(), 1500); g(); }, 120);
-})("0.1.8 web 2026-12-27T13:24+07:00",{"en":{"cai":"Add to Home Screen","cai_ngan":"Install","cai_loi":"Opens full screen like an app, and plays without internet.","dong":"Close","co_moi":"New version ready on the main page","da_moi":"You now have the newest version"},"vi":{"cai":"Thêm vào màn hình chính","cai_ngan":"Cài về máy","cai_loi":"Mở toàn màn hình như một ứng dụng, mất mạng vẫn chơi được.","dong":"Đóng","co_moi":"Có bản mới, về trang chính là đổi","da_moi":"Đã đổi sang bản mới nhất"}});
+})("0.1.9 web 2026-12-27T14:01+07:00");
