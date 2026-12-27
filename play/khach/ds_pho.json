@@ -29,4 +29,8 @@
 "pho_chay_bo":{"di-t":{"f":"pho_chay_bo-di-t.webp","w":105,"h":214,"cot":7,"n":14,"ax":50.7,"ay":201.3,"p":50,"fps":21,"vong":1,"sai":2.007},
 "dung-t":{"f":"pho_chay_bo-dung-t.webp","w":89,"h":206,"cot":4,"n":4,"ax":43.0,"ay":200.7,"p":50,"fps":2,"vong":1},
 "di-s":{"f":"pho_chay_bo-di-s.webp","w":99,"h":215,"cot":7,"n":14,"ax":45.7,"ay":201.3,"p":50,"fps":21,"vong":1,"sai":2.007},
-"dung-s":{"f":"pho_chay_bo-dung-s.webp","w":85,"h":206,"cot":4,"n":4,"ax":38.7,"ay":200.7,"p":50,"fps":2,"vong":1}}}
+"dung-s":{"f":"pho_chay_bo-dung-s.webp","w":85,"h":206,"cot":4,"n":4,"ax":38.7,"ay":200.7,"p":50,"fps":2,"vong":1}},
+"pho_guitar":{"di-t":{"f":"pho_guitar-di-t.webp","w":129,"h":210,"cot":7,"n":14,"ax":51,"ay":197,"p":50.0,"fps":9.88,"vong":1,"sai":0.95},
+"dung-t":{"f":"pho_guitar-dung-t.webp","w":124,"h":204,"cot":2,"n":4,"ax":46,"ay":198,"p":50.0,"fps":2,"vong":1},
+"di-s":{"f":"pho_guitar-di-s.webp","w":120,"h":206,"cot":4,"n":12,"ax":73,"ay":198,"p":50.0,"fps":8.73,"vong":1,"sai":0.84},
+"dung-s":{"f":"pho_guitar-dung-s.webp","w":106,"h":202,"cot":2,"n":4,"ax":66,"ay":196,"p":50.0,"fps":2,"vong":1}}}

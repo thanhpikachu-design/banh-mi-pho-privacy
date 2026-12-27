@@ -23,7 +23,7 @@
 
   /* ----- mất mạng vẫn chơi, bản mới tự đổi ----- */
   // Mỗi bản nằm trọn trong một kho riêng nên mã và tranh không bao giờ lẫn hai đời. Bản mới tải xong thì đứng đợi; tới lúc nghỉ mới đổi, trong quán chỉ báo một câu.
-  const yen = () => ui()?.man === 'nha' && !ui().the && !D.hidden && !$('#vo-lop,.qc-doi,.quang-cao-thu');
+  const yen = () => ui()?.man === 'nha' && !ui().the && !D.hidden && !$('#vo-lop,.qc-doi,.quang-cao-thu,#mo-dau,#chon-chu');
   function baoMoi() { if (moi) return; moi = true; let daBao = false; const h = setInterval(() => { if (dangDoi) return clearInterval(h); if (yen()) return doi(); if (!daBao && ui()?.man === 'choi' && !ui().the && !D.hidden && !window.BMP.day?.dang) { daBao = true; ui().bao(chu('co_moi')); } }, 1200); }
   /** Đổi sang bản mới. vao = true: mở lại thì vào thẳng quán, dùng ở chỗ nghỉ giữa hai ngày bán hàng. Chưa có bản mới, hoặc vừa đổi xong chưa tới một phút, thì trả về false. */
   function doi(vao = false) {
@@ -39,5 +39,5 @@
   function mung() { const cu = nho.get('bmp.cu'); nho.set('bmp.cu', null); if (nho.get('bmp.vao')) { nho.set('bmp.vao', null); $('#nut-choi')?.click(); } else if (cu && cu !== BAN) { const b = D.createElement('div'); b.className = 'vo-bao'; b.setAttribute('role', 'status'); b.textContent = chu('da_moi'); $('#app').append(b); setTimeout(() => b.remove(), 3200); } }
 
   window.VO = {ban: BAN, get moi() { return moi; }, doi, get coCai() { return coCai(); }, caiDat};
-  const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); setTimeout(giuBan, 600); }, 120);
-})("0.1.4 web 2026-12-27T05:00+07:00",{"en":{"cai":"Add to Home Screen","cai_ngan":"Install","cai_loi":"Opens full screen like an app, and plays without internet.","dong":"Close","co_moi":"New version ready on the main page","da_moi":"You now have the newest version"},"vi":{"cai":"Thêm vào màn hình chính","cai_ngan":"Cài về máy","cai_loi":"Mở toàn màn hình như một ứng dụng, mất mạng vẫn chơi được.","dong":"Đóng","co_moi":"Có bản mới, về trang chính là đổi","da_moi":"Đã đổi sang bản mới nhất"}});
+  const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); const g = () => setTimeout(() => $('#mo-dau,#chon-chu') ? g() : giuBan(), 1500); g(); }, 120);
+})("0.1.5 web 2026-12-27T08:01+07:00",{"en":{"cai":"Add to Home Screen","cai_ngan":"Install","cai_loi":"Opens full screen like an app, and plays without internet.","dong":"Close","co_moi":"New version ready on the main page","da_moi":"You now have the newest version"},"vi":{"cai":"Thêm vào màn hình chính","cai_ngan":"Cài về máy","cai_loi":"Mở toàn màn hình như một ứng dụng, mất mạng vẫn chơi được.","dong":"Đóng","co_moi":"Có bản mới, về trang chính là đổi","da_moi":"Đã đổi sang bản mới nhất"}});
