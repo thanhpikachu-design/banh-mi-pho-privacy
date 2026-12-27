@@ -42,4 +42,4 @@
 
   window.VO = {ban: BAN, get moi() { return moi; }, doi, get coCai() { return coCai(); }, caiDat};
   const h = setInterval(() => { if ($('#tai') || !ui()) return; clearInterval(h); new MutationObserver(gan).observe($('#app'), {childList: true, subtree: true}); gan(); mung(); if (moSan && coCai()) caiDat(); const g = () => setTimeout(() => $('#mo-dau,#chon-chu') ? g() : giuBan(), 1500); g(); }, 120);
-})("0.1.9 web 2026-12-27T14:01+07:00");
+})("0.2.0 web 2026-12-27T18:28+07:00");
