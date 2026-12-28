@@ -52,9 +52,9 @@ async function moTrang(e) {
 }
 async function traTep(e, f) {
   const r = e.request, m = (await khach())[e.clientId]; if (!m && !await daMoi()) { const b = await khoCu(f).catch(() => null); if (b) return tra(r, b, f); }
-  const t = (await ds(m || await nay()))?.[f]; if (!t) return fetch(r).catch(x => { if (PHU.test(f)) return new Response(null, {status: 204}); throw x; });
+  const t = (await ds(m || await nay()))?.[f]; if (!t) return fetch(r).catch(x => { return PHU.test(f) ? new Response(null, {status: 204}) : Response.error(); });
   const c = await (await mo(KHO)).match(o(f, t[1])); if (c) return r.headers.has('range') ? tra(r, await c.blob(), f) : c;
-  try { return tra(r, (await tai(f, t)).b, f); } catch (x) { if (PHU.test(f)) return new Response(null, {status: 204}); throw x; }
+  try { return tra(r, (await tai(f, t)).b, f); } catch (x) { return PHU.test(f) ? new Response(null, {status: 204}) : Response.error(); }
 }
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url); if (u.pathname === '/dem.js') return e.respondWith(fetch(r).catch(() => new Response('', {headers: {'Content-Type': 'text/javascript'}}))); if (r.method !== 'GET' || !u.href.startsWith(G)) return;
